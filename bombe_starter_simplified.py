@@ -49,7 +49,16 @@ def crib_alignments(ciphertext: str, crib: str) -> list[int]:
     # TODO 1: Slide the crib over the ciphertext. Discard every offset
     # with any plaintext/ciphertext letter collision (Enigma never
     # enciphers a letter to itself). Return sorted zero-based offsets.
-    raise NotImplementedError('TODO 1: crib_alignments')
+    ciphertext = normalize(ciphertext)
+    crib = normalize(crib)
+    if not crib:
+        raise ValueError('Crib must contain letters')
+    offsets = []
+    for offset in range(len(ciphertext) - len(crib) + 1):
+        window = ciphertext[offset:offset + len(crib)]
+        if all(p != c for p, c in zip(crib, window)):
+            offsets.append(offset)
+    return offsets
 
 
 class CribMenu:
