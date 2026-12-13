@@ -49,6 +49,32 @@ There are 4 classes:
 - `Reflector` - sends the signal back through the rotors (reflector B)
 - `EnigmaMachine` - puts everything together, moves the rotors (including the double step) and encrypts each letter
 
+## Phase 2 - Breaking Enigma
+
+In Phase 2 I used my Enigma simulator to crack two practice messages with a simple Bombe-style search.
+
+Extra files:
+
+- `bombe_starter_simplified.py` - the Bombe search (crib alignments, crib menu, brute force without a plugboard, plugboard constraint checking, and a checker for full keys)
+- `test_bombe_public_simplified.py` - the public tests from the course
+- `test_bombe_student.py` - my own tests for phase 2
+- `phase2_intercepts_simplified.txt` - the two practice intercepts
+- `PHASE2_REPORT.md` - my report with the results, timing and reflections
+
+Run the tests:
+
+```
+python -m unittest -v test_bombe_public_simplified.py
+python -m unittest -v test_bombe_student.py
+python -m doctest -v bombe_starter_simplified.py
+```
+
+Results:
+
+- Intercept A (no plugboard): starting windows MCK
+- Intercept B (unknown plugboard): starting windows PRA with plugboard pairs AT, EN, RS
+- Both decrypt to WETTERVORHERSAGEFOLGTAMMORGEN ("weather forecast follows tomorrow morning")
+
 ## Limitations
 
 - Ring settings are always A and can't be changed
