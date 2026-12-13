@@ -124,7 +124,38 @@ def _core_tables(order: tuple[str, str, str], positions: str, last_index: int) -
     #   * for every contact x=0..25, calculate rotor-only transformation
     #     R_i(x) using forward rotor trip, reflector, backward rotor trip
     # Return a list of length last_index+1, each a tuple of 26 indices.
-    raise NotImplementedError('TODO 4: _core_tables')
+    if not isinstance(positions, str) or len(positions) != 3:
+        raise ValueError('Starting windows must be three letters')
+    rotors = []
+    for name, letter in zip(order, positions.upper()):
+        wiring, notch = ROTOR_SPECS[name]
+        rotors.append(Rotor(name, wiring, notch, position=letter))
+    left, middle, right = rotors
+    reflector = Reflector(REFLECTOR_B)
+
+    tables = []
+    for _ in range(last_index + 1):
+        # same stepping rule as Phase 1: read notches first, then move
+        right_at_notch = right.at_notch
+        middle_at_notch = middle.at_notch
+        if middle_at_notch:
+            left.advance()
+        if right_at_notch or middle_at_notch:
+            middle.advance()
+        right.advance()
+
+        table = []
+        for x in range(26):
+            signal = right.forward(x)
+            signal = middle.forward(signal)
+            signal = left.forward(signal)
+            signal = reflector.reflect(signal)
+            signal = left.backward(signal)
+            signal = middle.backward(signal)
+            signal = right.backward(signal)
+            table.append(signal)
+        tables.append(tuple(table))
+    return tables
 
 
 def _assign(mapping: dict[str, str], a: str, b: str) -> bool:
