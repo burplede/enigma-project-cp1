@@ -258,7 +258,43 @@ class BombeSimulator:
         # ValueError. Reject > max_pairs nontrivial swaps.
         # Return partial mapping, pair list, fixed letters, and counts of
         # checked / unresolved menu edges (see instructor specification).
-        raise NotImplementedError('TODO 5: BombeSimulator.propagate')
+        test_letter = test_letter.upper()
+        guessed_partner = guessed_partner.upper()
+        if test_letter not in ALPHABET or guessed_partner not in ALPHABET:
+            raise ValueError('Test letter and partner must be single letters A-Z')
+        edges = menu.edges
+        tables = _core_tables(tuple(order), positions, max(i for i, _, _ in edges))
+
+        def core(i, letter):
+            return ALPHABET[tables[i][ALPHABET.index(letter)]]
+
+        mapping = {}
+        _assign(mapping, test_letter, guessed_partner)
+        changed = True
+        while changed:
+            changed = False
+            for i, p, c in edges:
+                if p in mapping:
+                    # S(C_i) = R_i(S(P_i))
+                    changed |= _assign(mapping, c, core(i, mapping[p]))
+                if c in mapping:
+                    # R_i is its own inverse, so S(P_i) = R_i(S(C_i))
+                    changed |= _assign(mapping, p, core(i, mapping[c]))
+                if _pair_count(mapping) > max_pairs:
+                    raise ValueError('Too many plugboard pairs')
+
+        checked = sum(1 for _, p, c in edges if p in mapping and c in mapping)
+        return {
+            'order': tuple(order),
+            'positions': positions.upper(),
+            'test_letter': test_letter,
+            'guessed_partner': guessed_partner,
+            'mapping': dict(sorted(mapping.items())),
+            'pairs': tuple(sorted(a + b for a, b in mapping.items() if a < b)),
+            'fixed': tuple(sorted(a for a, b in mapping.items() if a == b)),
+            'checked_edges': checked,
+            'unresolved_edges': len(edges) - checked,
+        }
 
     def run_menu(self, menu: CribMenu, order: tuple[str, str, str],
                  positions_to_try, test_letter: str | None = None,
